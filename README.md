@@ -20,7 +20,7 @@ If you're coming from Java/Spring Boot world and need to share encrypted configu
 - ✅ **Multiple algorithms** - From legacy Jasypt to modern AES-256-GCM
 - ✅ **Laravel/Symfony ready** - Easy integration with PHP frameworks
 - ✅ **CLI tool included** - Encrypt/decrypt from command line
-- ✅ **Cross-language** - The same values as GoCrypt, RustCrypt, NodeCrypt and PyCrypt, [tested in CI against all four](#-what-has-actually-been-tested)
+- ✅ **Cross-language** - The same values as GoCrypt, RustCrypt, NodeCrypt, PyCrypt and JavaCrypt, [tested in CI against all five](#-what-has-actually-been-tested)
 
 ---
 
@@ -99,7 +99,9 @@ $enc = new JasyptEncryptor($password);
 $enc = new JasyptStrongEncryptor($password);
 ```
 
-**Rule of thumb:** when a Java service reads the same configuration, always use `JasyptEncryptor`.
+**Rule of thumb:** when a Java service reads the same configuration with Java Jasypt, always use
+`JasyptEncryptor`. A Java service that uses [JavaCrypt](https://github.com/farizfadian/javacrypt)
+instead can read all three modes.
 
 ---
 
@@ -117,8 +119,8 @@ $enc = new JasyptStrongEncryptor($password);
 │ Encryptor                    → Java Jasypt                ❌ NO      │
 │ Java Jasypt AES algorithms   → JasyptStrongEncryptor      ❌ NO      │
 │ JasyptStrongEncryptor        → Java Jasypt                ❌ NO      │
-│ GoCrypt / RustCrypt / NodeCrypt / PyCrypt, same mode      ✅ YES     │
-│   (all three modes, both directions)                                 │
+│ GoCrypt / RustCrypt / NodeCrypt / PyCrypt / JavaCrypt     ✅ YES       │
+│   (same mode on both sides; all three modes, both directions)          │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -182,6 +184,7 @@ Only the rows below were executed. A format that matches on paper is not a test.
 | RustCrypt v1.0.0 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
 | NodeCrypt 1.0.1 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
 | PyCrypt 1.0.1 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
+| JavaCrypt 1.0.0 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
 | Java Jasypt 1.9.3 on JDK 25, `PBEWithMD5AndDES` | `--jasypt` | both | ✅ CI `interop` job |
 | Java Jasypt 1.9.3, `PBEWithHmacSHA256AndAES_256` | `--jasypt-strong` | both | ❌ not compatible, by design of the family format |
 
@@ -195,6 +198,12 @@ cannot be read by the other libraries (fixed in PyCrypt 1.0.1).
 password. Java decides for itself: with `PBEWithMD5AndDES`, JDK 21 rejects a non-ASCII password
 outright (`Password is not ASCII`), while JDK 25 accepts it and agrees with the family. If a Java
 service on an older JDK must read the value, use an ASCII password.
+
+**Java on Windows and non-ASCII arguments.** On Windows, `java` receives command-line arguments in
+the ANSI code page, so `java -jar javacrypt-….jar encrypt -p … -v …` turns characters outside it
+into `?`. That is a limit of the command line, not of the format: on 2026-12-08 the same non-ASCII
+cases passed on Windows with the password in `JAVACRYPT_PASSWORD` and the value in a UTF-8 file
+(`encrypt-file` / `decrypt-file`). The library API is not affected.
 
 ### 🔑 `JasyptEncryptor` needs the OpenSSL legacy provider
 
@@ -440,6 +449,7 @@ export RUSTCRYPT_CLI=/path/to/rustcrypt       # github.com/farizfadian/rustcrypt
 export NODECRYPT_CLI=/path/to/nodecrypt       # npm install -g nodecrypt-jasypt
 export NODE_OPTIONS=--openssl-legacy-provider # NodeCrypt refuses --jasypt without it
 export PYCRYPT_CLI=/path/to/pycrypt           # pip install pycrypt-jasypt
+export JAVACRYPT_CLI='["java", "-jar", "/path/to/javacrypt-1.0.0.jar"]'  # github.com/farizfadian/javacrypt releases
 export JASYPT_JAR=/path/to/jasypt-1.9.3.jar   # org.jasypt:jasypt on Maven Central, needs java on PATH
 
 # Fails instead of skipping when something is missing
@@ -496,6 +506,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [PyCrypt](https://github.com/farizfadian/pycrypt) - Jasypt-like encryption for Python
 - [NodeCrypt](https://github.com/farizfadian/nodecrypt) - Jasypt-like encryption for Node.js
 - [RustCrypt](https://github.com/farizfadian/rustcrypt) - Jasypt-like encryption for Rust
+- [JavaCrypt](https://github.com/farizfadian/javacrypt) - Jasypt-like encryption for Java 8+, reads all three modes
 - [Jasypt](http://www.jasypt.org/) - Original Java library
 
 ---

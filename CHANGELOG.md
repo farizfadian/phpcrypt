@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+Tests and documentation only; the library code is unchanged.
+
+### Added
+
+- JavaCrypt 1.0.0, the family's Java library, joins the live round-trip tests: all three modes,
+  both directions, in the CI `interop` job. The release jar is pinned by SHA-256.
+
+### Changed
+
+- README and CLAUDE.md list JavaCrypt (and RustCrypt in the family table) and say what was
+  tested. On Windows, `java` turns non-ASCII command-line arguments into `?`, so those JavaCrypt
+  cases are skipped there and run on Linux in CI.
+
+---
+
 ## [1.0.1] - 2026-11-19
 
 PHPCrypt was run against the other libraries of the family for the first time. With default

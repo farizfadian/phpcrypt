@@ -33,9 +33,11 @@ Token       : Not needed
 | PyCrypt | github.com/farizfadian/pycrypt | Python 3.8+ | pycrypt-jasypt (PyPI) |
 | NodeCrypt | github.com/farizfadian/nodecrypt | Node.js 18+ | nodecrypt-jasypt (npm) |
 | **PHPCrypt** | github.com/farizfadian/phpcrypt | **PHP 8.1+** | **farizfadian/phpcrypt** |
+| RustCrypt | github.com/farizfadian/rustcrypt | Rust 1.75+ | rustcrypt-jasypt (crates.io) |
+| JavaCrypt | github.com/farizfadian/javacrypt | Java 8+ | io.github.farizfadian:javacrypt (Maven Central) |
 | Jasypt | jasypt.org | Java | org.jasypt (Maven) |
 
-**USE JasyptEncryptor WHEN JAVA MUST READ THE VALUE.** All three modes are shared with the Go, Rust, Node and Python libraries; only `JasyptEncryptor` is shared with Java Jasypt.
+**USE JasyptEncryptor WHEN JAVA JASYPT MUST READ THE VALUE.** All three modes are shared with the Go, Rust, Node, Python and Java (JavaCrypt) libraries; only `JasyptEncryptor` is shared with Java Jasypt.
 
 **GoCrypt is the reference implementation.** If PHPCrypt and GoCrypt disagree, PHPCrypt changes. Never change a wire format on your own.
 
@@ -145,6 +147,7 @@ export RUSTCRYPT_CLI=/path/to/rustcrypt       # release binary of github.com/far
 export NODECRYPT_CLI=/path/to/nodecrypt       # npm install -g nodecrypt-jasypt (1.0.1 or newer)
 export NODE_OPTIONS=--openssl-legacy-provider # NodeCrypt refuses --jasypt without it
 export PYCRYPT_CLI=/path/to/pycrypt           # pip install pycrypt-jasypt (1.0.1 or newer)
+export JAVACRYPT_CLI='["java", "-jar", "/path/to/javacrypt-1.0.0.jar"]'  # release jar of github.com/farizfadian/javacrypt
 export JASYPT_JAR=/path/to/jasypt-1.9.3.jar   # needs java (JDK 11+) on PATH, or JAVA_BIN
 vendor/bin/phpunit --fail-on-skipped          # a skip is a failure: nothing passes by not running
 
@@ -282,12 +285,14 @@ Only the rows below were executed. A format that matches on paper is not a test:
 | RustCrypt v1.0.0 CLI | all three | both | ✅ CI `interop` job |
 | NodeCrypt 1.0.1 CLI | all three | both | ✅ CI `interop` job |
 | PyCrypt 1.0.1 CLI | all three | both | ✅ CI `interop` job |
+| JavaCrypt 1.0.0 CLI (`java -jar`) | all three | both | ✅ CI `interop` job (added 2026-12-08). On Windows the non-ASCII cases are skipped, see below |
 | Java Jasypt 1.9.3 on JDK 25, `PBEWithMD5AndDES` | `--jasypt` | both | ✅ CI `interop` job |
 | Java Jasypt 1.9.3 `PBEWithHmacSHA256AndAES_256` | `--jasypt-strong` | both | ❌ by design, see Known Issue 5 |
 
 - Each live round trip uses five cases: ASCII, punctuation, 200 characters, non-ASCII text with an emoji, and a non-ASCII password.
 - The same suite passed on Windows on 2026-11-19 (PHP 8.5.12, OpenSSL 3.5.9 with the legacy provider, JDK 25, Node 24, Python 3.14), 0 skipped.
 - **Non-ASCII passwords depend on the JDK.** With `PBEWithMD5AndDES`, JDK 21 (Temurin, in CI) throws `Password is not ASCII` before Jasypt does any work. JDK 25 accepts the password and uses its UTF-8 bytes, as the family does. That is why the interop job runs JDK 25. On a JDK that rejects it, `LiveInteropTest` skips that one case with a message.
+- **JavaCrypt on Windows: non-ASCII arguments.** `java` on Windows receives command-line arguments in the ANSI code page (Cp1252 on this laptop) and writes piped output in it too, so non-ASCII passwords and values passed with `-p` / `-v` arrive as `?`. `LiveInteropTest` skips those 12 cases on Windows only, with a message; Linux CI runs them. On 2026-12-08 all 12 passed on Windows through the other route: password in `JAVACRYPT_PASSWORD`, value in UTF-8 files via `encrypt-file` / `decrypt-file`. The JavaCrypt jar built from tag `v1.0.0` is byte-identical to the release jar and to the one on Maven Central (SHA-256 `6e6a565c…`).
 - Not tested: Jasypt inside a Spring Boot application, and PHP on macOS against the live tools (the macOS jobs run the golden vectors only).
 
 ---
@@ -299,11 +304,11 @@ Only the rows below were executed. A format that matches on paper is not a test:
 - **OS**: ubuntu-latest, windows-latest, macos-latest
 - **Total**: 9 test combinations
 - **Extensions**: openssl, xdebug (for coverage)
-- The 132 live interop tests are skipped in the matrix. On Windows with PHP 8.2 and 8.3 the 21 tests that need DES are skipped too; Windows with PHP 8.1 runs them.
+- The 162 live interop tests are skipped in the matrix. On Windows with PHP 8.2 and 8.3 the 21 tests that need DES are skipped too; Windows with PHP 8.1 runs them.
 
 ### Interop Job
 - Runs on ubuntu-latest with PHP 8.3, the OpenSSL legacy provider, JDK 25, Node 22 and Python 3.12
-- Downloads `gocrypt-cli` v1.0.0, `rustcrypt` v1.0.0 and `jasypt-1.9.3.jar`, each checked against a pinned SHA-256
+- Downloads `gocrypt-cli` v1.0.0, `rustcrypt` v1.0.0, `javacrypt-1.0.0.jar` and `jasypt-1.9.3.jar`, each checked against a pinned SHA-256
 - Installs `nodecrypt-jasypt@1.0.1` (npm) and `pycrypt-jasypt==1.0.1` (PyPI)
 - Runs the whole suite with `--fail-on-skipped`
 
@@ -333,7 +338,7 @@ Only the rows below were executed. A format that matches on paper is not a test:
 | CI | ✅ GitHub Actions (PHP 8.1/8.2/8.3, multi-OS, plus the interop job) |
 | Release | ✅ Packagist auto-sync from GitHub (webhook). See Known Issue 4 before tagging |
 | Token | Not needed |
-| Cross-language tested | ✅ Go, Rust, Node, Python (all three modes, both directions) and Java Jasypt 1.9.3 (`--jasypt`, both directions). Details and limits: "Cross-Language Testing Status" |
+| Cross-language tested | ✅ Go, Rust, Node, Python, Java/JavaCrypt (all three modes, both directions) and Java Jasypt 1.9.3 (`--jasypt`, both directions). Details and limits: "Cross-Language Testing Status" |
 | Changes | Listed per version in `CHANGELOG.md`. Tagging a release is the maintainer's decision |
 
 ---

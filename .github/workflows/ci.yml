@@ -50,11 +50,11 @@ jobs:
         run: composer test
 
   # Proves cross-language compatibility for real: live round trips against the
-  # released GoCrypt, RustCrypt, NodeCrypt and PyCrypt and the real Java Jasypt
-  # jar, with DES enabled. --fail-on-skipped turns any skipped test into a
-  # failure, so this job cannot pass by not running something.
+  # released GoCrypt, RustCrypt, NodeCrypt, PyCrypt and JavaCrypt and the real
+  # Java Jasypt jar, with DES enabled. --fail-on-skipped turns any skipped test
+  # into a failure, so this job cannot pass by not running something.
   interop:
-    name: Cross-language interop (Go, Rust, Node, Python, Java Jasypt)
+    name: Cross-language interop (Go, Rust, Node, Python, Java, Jasypt)
     runs-on: ubuntu-latest
 
     steps:
@@ -102,18 +102,22 @@ jobs:
           curl -fsSL -o gocrypt-cli https://github.com/farizfadian/gocrypt/releases/download/v1.0.0/gocrypt-cli-linux-amd64
           curl -fsSL -o rustcrypt https://github.com/farizfadian/rustcrypt/releases/download/v1.0.0/rustcrypt-linux-amd64
           curl -fsSL -o jasypt-1.9.3.jar https://repo1.maven.org/maven2/org/jasypt/jasypt/1.9.3/jasypt-1.9.3.jar
+          curl -fsSL -o javacrypt-1.0.0.jar https://github.com/farizfadian/javacrypt/releases/download/v1.0.0/javacrypt-1.0.0.jar
           sha256sum --check --strict <<'EOF'
           d72a7e6aa130c234404019add62a1699b44cd36ed9c913e1948ae2807fdab92b  gocrypt-cli
           f9800a23c2ae22fda471d3b21fae32d07e954e92aeb2a12f62368300afe14b04  rustcrypt
           f481fbb8dd8ce754bfde7552af4fcbe8c5e303d53663bb3d8ce9d4338e0e55aa  jasypt-1.9.3.jar
+          6e6a565c4ed996e97d7d423c9ec3e2bd874f48becd8bf7f009bc7c509ff40546  javacrypt-1.0.0.jar
           EOF
           chmod +x gocrypt-cli rustcrypt
           ./gocrypt-cli version
           ./rustcrypt --version
+          java -jar javacrypt-1.0.0.jar version
           java -version
           echo "GOCRYPT_CLI=$RUNNER_TEMP/interop/gocrypt-cli" >> $GITHUB_ENV
           echo "RUSTCRYPT_CLI=$RUNNER_TEMP/interop/rustcrypt" >> $GITHUB_ENV
           echo "JASYPT_JAR=$RUNNER_TEMP/interop/jasypt-1.9.3.jar" >> $GITHUB_ENV
+          echo "JAVACRYPT_CLI=[\"java\", \"-jar\", \"$RUNNER_TEMP/interop/javacrypt-1.0.0.jar\"]" >> $GITHUB_ENV
 
       # Do not go below 1.0.1: PyCrypt 1.0.0 wrote a default-mode format that no
       # other family member could read.

@@ -21,6 +21,8 @@ use PHPCrypt\JasyptStrongEncryptor;
  *   RUSTCRYPT_CLI  rustcrypt   (github.com/farizfadian/rustcrypt releases)
  *   NODECRYPT_CLI  nodecrypt   (npm: nodecrypt-jasypt, 1.0.1 or newer)
  *   PYCRYPT_CLI    pycrypt     (PyPI: pycrypt-jasypt, 1.0.1 or newer)
+ *   JAVACRYPT_CLI  javacrypt   (github.com/farizfadian/javacrypt releases), run
+ *                  with java, so a JSON list: ["java", "-jar", "/path/to/javacrypt-1.0.0.jar"]
  *   JASYPT_JAR     jasypt-1.9.3.jar (org.jasypt:jasypt on Maven Central);
  *                  needs `java` (JDK 11+) on PATH, or JAVA_BIN pointing to it
  *
@@ -28,7 +30,7 @@ use PHPCrypt\JasyptStrongEncryptor;
  * interpreter it may hold a JSON list instead, for example
  * ["node", "--openssl-legacy-provider", "/path/to/nodecrypt/dist/cli.js"].
  *
- * The CI "interop" job sets all five on Linux, enables the OpenSSL legacy
+ * The CI "interop" job sets all six on Linux, enables the OpenSSL legacy
  * provider and runs with --fail-on-skipped, so nothing here can pass by
  * being skipped.
  */
@@ -51,6 +53,7 @@ class LiveInteropTest extends TestCase
         'GoCrypt' => 'GOCRYPT_CLI',
         'RustCrypt' => 'RUSTCRYPT_CLI',
         'NodeCrypt' => 'NODECRYPT_CLI',
+        'JavaCrypt' => 'JAVACRYPT_CLI',
         'PyCrypt' => 'PYCRYPT_CLI',
     ];
 
@@ -67,7 +70,7 @@ class LiveInteropTest extends TestCase
     }
 
     // ════════════════════════════════════════════════════════════════════════
-    // GoCrypt, RustCrypt, NodeCrypt and PyCrypt: all three modes
+    // GoCrypt, RustCrypt, NodeCrypt, JavaCrypt and PyCrypt: all three modes
     // ════════════════════════════════════════════════════════════════════════
 
     /** @return iterable<string, array{string, string, string, string, string}> */
@@ -92,6 +95,7 @@ class LiveInteropTest extends TestCase
     ): void {
         $cli = $this->requireTool($name, $envVar);
         $this->requireMode($mode);
+        $this->requireArgumentsCanCarry($name, $plaintext . $password);
 
         $wrapped = $this->runCommand(array_merge($cli, ['encrypt', '-p', $password, '-v', $plaintext], self::flag($mode)));
 
@@ -109,6 +113,7 @@ class LiveInteropTest extends TestCase
     ): void {
         $cli = $this->requireTool($name, $envVar);
         $this->requireMode($mode);
+        $this->requireArgumentsCanCarry($name, $plaintext . $password);
 
         $wrapped = self::encryptor($mode, $password)->encryptWithPrefix($plaintext);
         $decrypted = $this->runCommand(array_merge($cli, ['decrypt', '-p', $password, '-v', $wrapped], self::flag($mode)));
@@ -227,6 +232,26 @@ class LiveInteropTest extends TestCase
             'jasypt' => new JasyptEncryptor($password),
             'jasypt-strong' => new JasyptStrongEncryptor($password),
         };
+    }
+
+    /**
+     * JavaCrypt's command-line tool runs on java. On Windows, java receives
+     * command-line arguments in the ANSI code page (Cp1252 here), so other
+     * characters arrive as '?', and its piped output uses the same code page.
+     * That is a limit of passing text through java's arguments, not of the
+     * format: the same non-ASCII cases passed on Windows on 2026-12-08 with the
+     * password in JAVACRYPT_PASSWORD and the value in UTF-8 files. Skip those
+     * cases on Windows; the CI interop job runs them on Linux with
+     * --fail-on-skipped.
+     */
+    private function requireArgumentsCanCarry(string $name, string $arguments): void
+    {
+        if ($name === 'JavaCrypt' && PHP_OS_FAMILY === 'Windows' && !mb_check_encoding($arguments, 'ASCII')) {
+            $this->markTestSkipped(
+                'JavaCrypt runs on java, which on Windows receives non-ASCII command-line arguments as \'?\'. '
+                . 'This case runs on Linux in the CI interop job.'
+            );
+        }
     }
 
     /** @return list<string> */

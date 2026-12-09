@@ -21,6 +21,9 @@ Tests and documentation only; the library code is unchanged.
 - README and CLAUDE.md list JavaCrypt (and RustCrypt in the family table) and say what was
   tested. On Windows, `java` turns non-ASCII command-line arguments into `?`, so those JavaCrypt
   cases are skipped there and run on Linux in CI.
+- The CI `interop` job runs against the newest releases: GoCrypt v1.0.1, RustCrypt v1.0.1 and
+  PyCrypt 1.0.2 (pinned by SHA-256 or exact version, as before). None of them changed a wire
+  format. The README links the family's compatibility matrix, crypt-family-compat.
 
 ---
 

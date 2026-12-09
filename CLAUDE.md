@@ -281,10 +281,10 @@ Only the rows below were executed. A format that matches on paper is not a test:
 |-------------|------|-----------|--------|
 | GoCrypt v1.0.0 golden vectors | all three | decrypt 12 values; reproduce 17 fixed-salt values byte for byte | ✅ every CI job (`GoldenVectorTest`); the DES ones are skipped on Windows with PHP 8.2/8.3 |
 | GoCrypt v1.0.0, `Encryptor` key sizes 16, 24, 32 | default | decrypt 6 values; reproduce 6 fixed-salt values that GoCrypt itself decrypted | ✅ every CI job (`GoldenVectorTest`). PHPCrypt → GoCrypt was also run live once, 2026-11-19 |
-| GoCrypt v1.0.0 CLI | all three | both | ✅ CI `interop` job |
-| RustCrypt v1.0.0 CLI | all three | both | ✅ CI `interop` job |
+| GoCrypt v1.0.1 CLI | all three | both | ✅ CI `interop` job (v1.0.0 before 2026-12-10) |
+| RustCrypt v1.0.1 CLI | all three | both | ✅ CI `interop` job (v1.0.0 before 2026-12-10) |
 | NodeCrypt 1.0.1 CLI | all three | both | ✅ CI `interop` job |
-| PyCrypt 1.0.1 CLI | all three | both | ✅ CI `interop` job |
+| PyCrypt 1.0.2 CLI | all three | both | ✅ CI `interop` job (1.0.1 before 2026-12-10) |
 | JavaCrypt 1.0.0 CLI (`java -jar`) | all three | both | ✅ CI `interop` job (added 2026-12-08). On Windows the non-ASCII cases are skipped, see below |
 | Java Jasypt 1.9.3 on JDK 25, `PBEWithMD5AndDES` | `--jasypt` | both | ✅ CI `interop` job |
 | Java Jasypt 1.9.3 `PBEWithHmacSHA256AndAES_256` | `--jasypt-strong` | both | ❌ by design, see Known Issue 5 |
@@ -308,8 +308,8 @@ Only the rows below were executed. A format that matches on paper is not a test:
 
 ### Interop Job
 - Runs on ubuntu-latest with PHP 8.3, the OpenSSL legacy provider, JDK 25, Node 22 and Python 3.12
-- Downloads `gocrypt-cli` v1.0.0, `rustcrypt` v1.0.0, `javacrypt-1.0.0.jar` and `jasypt-1.9.3.jar`, each checked against a pinned SHA-256
-- Installs `nodecrypt-jasypt@1.0.1` (npm) and `pycrypt-jasypt==1.0.1` (PyPI)
+- Downloads `gocrypt-cli` v1.0.1, `rustcrypt` v1.0.1, `javacrypt-1.0.0.jar` and `jasypt-1.9.3.jar`, each checked against a pinned SHA-256
+- Installs `nodecrypt-jasypt@1.0.1` (npm) and `pycrypt-jasypt==1.0.2` (PyPI)
 - Runs the whole suite with `--fail-on-skipped`
 
 ### Coverage Job

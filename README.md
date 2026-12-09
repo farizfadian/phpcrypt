@@ -180,10 +180,10 @@ Only the rows below were executed. A format that matches on paper is not a test.
 |-------------|------|-----------|--------|
 | GoCrypt v1.0.0, golden vectors | default, `--jasypt`, `--jasypt-strong` | GoCrypt → PHPCrypt, and byte-identical output for a fixed salt | ✅ every CI job (DES vectors skipped on Windows with PHP 8.2/8.3) |
 | GoCrypt v1.0.0, `Encryptor` key sizes 16, 24 and 32 | default | GoCrypt → PHPCrypt, and byte-identical output for a fixed salt | ✅ every CI job |
-| GoCrypt v1.0.0 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
-| RustCrypt v1.0.0 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
+| GoCrypt v1.0.1 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
+| RustCrypt v1.0.1 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
 | NodeCrypt 1.0.1 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
-| PyCrypt 1.0.1 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
+| PyCrypt 1.0.2 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
 | JavaCrypt 1.0.0 | default, `--jasypt`, `--jasypt-strong` | both | ✅ CI `interop` job |
 | Java Jasypt 1.9.3 on JDK 25, `PBEWithMD5AndDES` | `--jasypt` | both | ✅ CI `interop` job |
 | Java Jasypt 1.9.3, `PBEWithHmacSHA256AndAES_256` | `--jasypt-strong` | both | ❌ not compatible, by design of the family format |
@@ -192,7 +192,12 @@ Each live round trip covers ASCII, punctuation, a 200-character value, non-ASCII
 emoji, and a non-ASCII password. The `interop` job runs on Linux with the OpenSSL legacy provider
 enabled and fails if any test is skipped. The same tests passed on Windows (PHP 8.5.12,
 OpenSSL 3.5.9, JDK 25) on 2026-11-19. Do not use PyCrypt 1.0.0 with the default mode: its values
-cannot be read by the other libraries (fixed in PyCrypt 1.0.1).
+cannot be read by the other libraries (fixed in PyCrypt 1.0.1; 1.0.0 is yanked on PyPI).
+
+The family's compatibility matrix,
+[crypt-family-compat](https://github.com/farizfadian/crypt-family-compat), installs every member
+from its release and lets each one decrypt what every other one encrypted, in all three modes,
+with Java Jasypt 1.9.3 as an outside reference. Its README lists the versions and the runs.
 
 **Non-ASCII passwords and Java.** PHPCrypt and the rest of the family use the UTF-8 bytes of the
 password. Java decides for itself: with `PBEWithMD5AndDES`, JDK 21 rejects a non-ASCII password
